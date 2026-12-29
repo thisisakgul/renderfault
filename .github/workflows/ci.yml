@@ -1,0 +1,53 @@
+name: Conformance
+
+'on':
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.13']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          check-latest: false
+      - name: Install distro FFmpeg
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install --no-install-recommends -y ffmpeg
+      - name: Verify native capabilities
+        run: |
+          python --version
+          ffmpeg -version
+          ffprobe -version
+          ffmpeg -hide_banner -h full > "${RUNNER_TEMP}/renderfault-ffmpeg-help.txt"
+          grep -F -- '-display_rotation' "${RUNNER_TEMP}/renderfault-ffmpeg-help.txt"
+          grep -F -- '-display_hflip' "${RUNNER_TEMP}/renderfault-ffmpeg-help.txt"
+      - name: Run complete conformance suite
+        run: |
+          python - <<'PY'
+          import unittest
+          test = unittest.defaultTestLoader.discover("tests")
+          if test.countTestCases() < 41:
+              raise SystemExit("Required conformance tests are missing")
+          result = unittest.TextTestRunner(verbosity=2).run(test)
+          if not result.wasSuccessful() or result.skipped:
+              raise SystemExit(1)
+          PY

@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.coverage
+.pytest_cache/
+
+# Local outputs and common private configuration; never rely on this alone.
+.env
+.env.*
+*.pem
+*.key
+*.log
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.zip
+my-corpus/
+observed.json
+baseline.json

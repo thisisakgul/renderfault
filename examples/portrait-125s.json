@@ -1,0 +1,11 @@
+{
+  "width": 1080,
+  "height": 1920,
+  "fps": "24/1",
+  "sar": "1/1",
+  "duration": "125",
+  "duration_tolerance": "0.05",
+  "audio_count": 1,
+  "sample_rate": 48000,
+  "channels": 2
+}
