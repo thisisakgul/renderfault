@@ -1,6 +1,6 @@
 # CI and contribution checks
 
-The proposed workflow runs on GitHub-hosted Ubuntu 24.04 with Python 3.12
+The workflow runs on GitHub-hosted Ubuntu 24.04 with Python 3.12
 and 3.13, installs the distribution's signed FFmpeg package, checks display
 options, and requires a complete passing, skip-free conformance suite.
 
@@ -26,8 +26,16 @@ wheel in a fresh environment, including the four installed command entry
 points (tested separately). The YAML has been inspected structurally. An independent review on Linux/Python 3.13.18
 with Ubuntu FFmpeg 6.1.1-3ubuntu5 exercised the exact adapter query, valid,
 corrupt, audio-only and two-video inputs and both display-option greps;
-it did not run RenderFault or GitHub Actions. Hosted GitHub Actions have not yet been executed; the local 3.13.5 run is not
-a hosted Ubuntu matrix result. Tests generate media
+it did not run RenderFault or GitHub Actions. The [first hosted run](https://github.com/thisisakgul/renderfault/actions/runs/52541637669)
+ran 41 tests per Linux version (Python 3.12 and 3.13) with FFmpeg
+6.1.1-3ubuntu5: 40 passed in each job, and the exact-average VFR fixture
+failed the metadata-pass assertion on both. The original encode leaves
+sample duration inference to the muxer. The regression candidate explicitly
+sets the fixture's 48 video sample durations to alternating 1 and 3 ticks
+in a 48 Hz track, preserving the same 2-second total and 24fps average.
+The checker and strict packet assertions are unchanged. The replacement
+must pass the hosted matrix before CI is described as green. Windows
+and macOS are not included in this workflow. Tests generate media
 locally and compare contract properties, not a cross-version fixed file hash. Do not add a passing CI badge before a real run.
 
 Maintain the full commit pins and review release notes before updates. Report

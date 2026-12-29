@@ -2,7 +2,10 @@
 
 The normal checker uses average frame rate. A 2-second, 48-packet example has
 average 24fps but 1/48- and 3/48-second presentation gaps; it passes the
-metadata check. The timing command rejects it.
+metadata check. The timing command rejects it. The regression fixture
+uses a generated no-B-frame MP4 with a 48 Hz video track and a known
+sample timing table: 48 durations alternating 1 and 3 ticks. Only the
+fixture's timing table is changed; media payload bytes are unchanged.
 
 `renderfault-timing input.mp4 --profile profile.json`
 
